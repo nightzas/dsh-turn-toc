@@ -1,0 +1,4 @@
+- insert:
+    - id: turn-toc
+      name: dsh-turn-toc
+      config: {}

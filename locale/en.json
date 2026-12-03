@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Session Assistant",
+    "description": "Locate earlier answers in long sessions: a right-pane Session Assistant tab and a blue header button list every turn's question, search questions and replies with highlighted hits, click to jump, and track the current turn."
+  },
+  "ui": {
+    "tab.title": "Session Assistant",
+    "header.button": "Session Assistant",
+    "header.open": "Open session assistant",
+    "header.close": "Close session assistant"
+  }
+}

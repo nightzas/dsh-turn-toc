@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话助手 · 自测</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="ttoc-devbar" id="devbar">
+  <span class="step">当前轮
+    <button type="button" id="devPrev" aria-label="上一轮">−</button>
+    <b id="devCur">8</b>
+    <button type="button" id="devNext" aria-label="下一轮">＋</button>
+  </span>
+  <button type="button" id="devAdd">模拟新轮</button>
+  <label>主题
+    <select id="devTheme">
+      <option value="auto">跟随系统</option>
+      <option value="light">浅</option>
+      <option value="dark">深</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="devSlow"> 慢跳转</label>
+  <button type="button" id="devReset">重置</button>
+  <span style="margin-left:auto;color:var(--tt-ink-3)">dev 种子：合成演示 16 轮</span>
+</div>
+<div id="app" class="ttoc" style="height:calc(100% - 41px)"></div>
+<script>
+window.__TOC_DEV__ = {
+  lang: 'zh',
+  current: 8,
+  slow: false,
+  turns: [
+    { turn: 1, seq: 101, prompt: '手冲咖啡和意式浓缩有什么区别？', response: '手冲靠滤纸与重力萃取，口感干净；意式靠高压萃取，油脂更厚，适合做奶咖底。' },
+    { turn: 2, seq: 142, prompt: '新手在家需要准备哪些器具？', response: '滤杯、分享壶、细口壶三件起步；磨豆机与秤可以后补，预算两百元内能配齐。' },
+    { turn: 3, seq: 183, prompt: '中烘豆适合什么研磨度？', response: '中细研磨，接近白砂糖颗粒；太细容易堵水发苦，太粗则萃取不足偏酸。' },
+    { turn: 4, seq: 224, prompt: '粉水比怎么定？', response: '从 1:15 起步，即 15 克粉配 225 克水；喝几轮后再按口味上下浮动一成。' },
+    { turn: 5, seq: 265, prompt: '水温多少合适？', response: '中烘 90–92℃，浅烘 92–94℃，深烘 86–88℃；没有温度计时沸水开盖静置半分钟。' },
+    { turn: 6, seq: 306, prompt: '闷蒸这一步是干什么的？', response: '用两倍粉重的水浸润咖啡粉并等 30 秒，排出二氧化碳，后续萃取更均匀不易通道效应。' },
+    { turn: 7, seq: 347, prompt: '注水要分几段？', response: '三段较稳：闷蒸、中心绕圈注到六成、再补到全量；水流保持细而稳。' },
+    { turn: 8, seq: 388, prompt: '为什么我冲出来偏酸？', response: '酸多为萃取不足：提高水温、调细研磨或把总时长延长 20–30 秒再试。' },
+    { turn: 9, seq: 429, prompt: '那发苦呢？', response: '苦多为萃取过度：降水温、调粗研磨或提前结束尾段注水。' },
+    { turn: 10, seq: 470, prompt: '总时长控制在多久？', response: '15 克粉落在 2 分至 2 分半之间；时长是参考，味道才是裁判。' },
+    { turn: 11, seq: 511, prompt: '滤纸要不要先洗？', response: '要：热水淋洗去纸味并温壶，洗完的水倒掉再开始冲煮。' },
+    { turn: 12, seq: 552, prompt: '豆子怎么保存？', response: '密封避光常温，烘焙后一个月内喝完；别放冰箱，冷凝水会毁掉风味。' },
+    { turn: 13, seq: 593, prompt: '咖啡渣能二次利用吗？', response: '不建议二次冲煮：风味物质一次萃取已大半流失，二冲只剩木质涩感。' },
+    { turn: 14, seq: 634, prompt: '平底滤杯和锥形滤杯差别大吗？', response: '锥形突出酸质与香气，平底萃取更均匀偏甜；新手两者皆可，先固定一个练手。' },
+    { turn: 15, seq: 675, prompt: '帮我排一个两周练习计划。', response: '第一周固定粉水比与水温，每天一冲记录味道；第二周只调研磨与注水，锁定自己的曲线。' },
+    { turn: 16, seq: 716, prompt: '总结一下今天的要点。', response: '三个数：粉水比 1:15、中烘 90–92℃、总时长 2 分至 2 分半；每次只改一个变量。' }
+  ]
+}
+</script>
+<script src="assets/app.js" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var DEV = window.__TOC_DEV__
+  var seed = JSON.parse(JSON.stringify(DEV.turns))
+  var cur = document.getElementById('devCur')
+  function sync() {
+    cur.textContent = DEV.current
+    window.dispatchEvent(new CustomEvent('toc-dev-update'))
+  }
+  document.getElementById('devPrev').addEventListener('click', function () {
+    DEV.current = Math.max(1, (DEV.current || 1) - 1); sync()
+  })
+  document.getElementById('devNext').addEventListener('click', function () {
+    DEV.current = Math.min(DEV.turns.length, (DEV.current || 0) + 1); sync()
+  })
+  document.getElementById('devAdd').addEventListener('click', function () {
+    var n = DEV.turns.length + 1
+    DEV.turns.push({ turn: n, seq: 716 + n * 41, prompt: '模拟第 ' + n + ' 轮：新增一条验证搜索与跳转的提问。', response: '模拟回复第 ' + n + ' 轮：用于确认列表增量渲染与当前轮跟随。' })
+    DEV.current = n; sync()
+  })
+  document.getElementById('devTheme').addEventListener('change', function (ev) {
+    var v = ev.target.value
+    if (v === 'auto') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = v
+  })
+  document.getElementById('devSlow').addEventListener('change', function (ev) { DEV.slow = ev.target.checked })
+  document.getElementById('devReset').addEventListener('click', function () {
+    DEV.turns = JSON.parse(JSON.stringify(seed)); DEV.current = 8; DEV.slow = false
+    document.getElementById('devSlow').checked = false
+    sync()
+  })
+})
+</script>
+</body>
+</html>
