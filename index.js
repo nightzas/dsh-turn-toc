@@ -9,6 +9,7 @@
 import * as fs from 'node:fs'
 import {
   admitMutation,
+  admitRead,
   asHttpError,
   readJsonBody,
   sendFail,
@@ -20,6 +21,7 @@ export const inject = ['webServer']
 
 const PREFIX = '/toc/api'
 const PUBLIC = new URL('./public/', import.meta.url)
+const PKG = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const DIAG_LIMIT = 24
 const diagRing = []
 
@@ -58,7 +60,7 @@ function pushDiag(body) {
 }
 
 const GET_ROUTES = {
-  '/health': () => ({ version: '0.1.0', plugin: 'dsh-turn-toc', diag: diagRing.length }),
+  '/health': () => ({ version: PKG.version, plugin: 'dsh-turn-toc', diag: diagRing.length }),
 }
 
 // The host exact-route table keys on path alone, so GET and POST /diag must
@@ -72,6 +74,7 @@ async function runRoute(ctx, route, request, response) {
   }
   try {
     if (route.method === 'GET') {
+      if (!admitRead(request, response)) return
       let url
       try {
         url = new URL(request.url || '/', 'http://localhost')
@@ -103,9 +106,9 @@ export function apply(ctx, config = {}) {
       ctx.webServer.register({
         kind: 'exact',
         path: route.path,
-        auth: 'required',
         handler: (request, response) => {
           if (route.static) {
+            if (!admitRead(request, response)) return
             if (request.method !== 'GET' && request.method !== 'HEAD') {
               sendFail(response, 405, 'method', 'use GET')
               return
@@ -115,6 +118,7 @@ export function apply(ctx, config = {}) {
           }
           if (route.method === 'DIAG') {
             if (request.method === 'GET') {
+              if (!admitRead(request, response)) return
               sendOk(response, { entries: diagRing.slice() })
               return
             }

@@ -1,6 +1,6 @@
 {
   "name": "dsh-turn-toc",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Session Assistant for DeepSeek Harness: a right-pane turn outline with keyword search and click-to-jump. · DSH 会话助手：右栏按轮次列出问答摘要，支持搜索与点击跳转。",
   "type": "module",
   "main": "./index.js",
@@ -16,7 +16,7 @@
     "search"
   ],
   "engines": {
-    "dsh": ">=0.2.2-0 <0.3.0-0"
+    "dsh": ">=0.2.2-0 <0.4.0-0"
   },
   "repository": {
     "type": "git",

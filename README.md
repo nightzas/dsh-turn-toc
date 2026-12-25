@@ -39,8 +39,8 @@ You can also install from GitHub source, or search `dsh-turn-toc` in the host's 
 
 ## 数据与隐私 / Data & privacy
 
-- 只读本机宿主的会话服务；配套路由仅接受 loopback 且同源的请求。
-  Reads only the local host session service; its routes accept loopback, same-origin peers only.
+- 只读本机宿主的会话服务。所有路由（含读取与静态页）只放行本机 loopback 请求：对端须为 loopback 地址，Host 头须为 loopback 字面量（挡 DNS rebinding），带 HTTP Origin 时须同源。
+  Reads only the local host session service. Every route, reads and static pages included, admits loopback requests only: the peer must be loopback, the Host header must be a loopback literal (blocks DNS rebinding), and any HTTP Origin must be same-origin.
 - 无外部网络请求、无遥测；会话内容不写入磁盘。
   No external network requests, no telemetry; session content is never written to disk.
 
